@@ -1,0 +1,118 @@
+import random
+
+
+def tahtayi_ciz(tahta):
+    """3x3 oyun tahtasını ekrana düzenli şekilde çizer."""
+    print()
+    print(f" {tahta[0]} | {tahta[1]} | {tahta[2]} ")
+    print("---+---+---")
+    print(f" {tahta[3]} | {tahta[4]} | {tahta[5]} ")
+    print("---+---+---")
+    print(f" {tahta[6]} | {tahta[7]} | {tahta[8]} ")
+    print()
+
+
+def kazanan_var_mi(tahta, sembol):
+    """Verilen sembolün (X veya O) kazanıp kazanmadığını kontrol eder."""
+    kazanma_durumlari = [
+        [0, 1, 2], [3, 4, 5], [6, 7, 8],  # Yatay sıralar
+        [0, 3, 6], [1, 4, 7], [2, 5, 8],  # Dikey sıralar
+        [0, 4, 8], [2, 4, 6]              # Çapraz sıralar
+    ]
+
+    for a, b, c in kazanma_durumlari:
+        if tahta[a] == sembol and tahta[b] == sembol and tahta[c] == sembol:
+            return True
+    return False
+
+
+def berabere_mi(tahta):
+    """Tahtada boş kare kalıp kalmadığını kontrol eder."""
+    for kare in tahta:
+        if kare != "X" and kare != "O":
+            return False
+    return True
+
+
+def oyuncu_hamlesi(tahta):
+    """Kullanıcıdan geçerli bir hamle alır ve tahtaya 'X' yerleştirir."""
+    while True:
+        secim = input("Hamlenizi seçin (1-9): ").strip()
+
+        if not secim.isdigit():
+            print("Hata: Lütfen sadece 1 ile 9 arasında bir sayı girin.")
+            continue
+
+        indeks = int(secim) - 1
+
+        if indeks < 0 or indeks > 8:
+            print("Hata: 1 ile 9 arasında bir sayı girmelisiniz.")
+        elif tahta[indeks] == "X" or tahta[indeks] == "O":
+            print("Hata: Bu kare zaten dolu, başka bir kare seçin.")
+        else:
+            tahta[indeks] = "X"
+            break
+
+
+def bilgisayar_hamlesi(tahta):
+    """Boş kareleri bulur ve rastgele birine 'O' yerleştirir."""
+    bos_kareler = []
+    for i in range(9):
+        if tahta[i] != "X" and tahta[i] != "O":
+            bos_kareler.append(i)
+
+    secilen = random.choice(bos_kareler)
+    tahta[secilen] = "O"
+    print(f"Bilgisayar {secilen + 1} numaralı kareyi seçti.")
+
+
+def oyunu_baslat():
+    """Ana oyun döngüsünü ve skor tablosunu yönetir."""
+    oyuncu_skor = 0
+    bilgisayar_skor = 0
+    berabere_skor = 0
+
+    print("=== XOX (TIC-TAC-TOE) OYUNUNA HOŞ GELDİNİZ ===")
+    print("Siz: X  |  Bilgisayar: O")
+
+    while True:
+        tahta = ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
+        tahtayi_ciz(tahta)
+
+        while True:
+            # 1. Oyuncunun sırası
+            oyuncu_hamlesi(tahta)
+            tahtayi_ciz(tahta)
+
+            if kazanan_var_mi(tahta, "X"):
+                print("Tebrikler, kazandınız!")
+                oyuncu_skor += 1
+                break
+            if berabere_mi(tahta):
+                print("Oyun berabere bitti!")
+                berabere_skor += 1
+                break
+
+            # 2. Bilgisayarın sırası
+            bilgisayar_hamlesi(tahta)
+            tahtayi_ciz(tahta)
+
+            if kazanan_var_mi(tahta, "O"):
+                print("Bilgisayar kazandı!")
+                bilgisayar_skor += 1
+                break
+            if berabere_mi(tahta):
+                print("Oyun berabere bitti!")
+                berabere_skor += 1
+                break
+
+        print(f"Skor -> Siz: {oyuncu_skor} | Bilgisayar: {bilgisayar_skor} | Berabere: {berabere_skor}")
+
+        tekrar = input("\nTekrar oynamak ister misiniz? (e/h): ").strip().lower()
+        if tekrar != "e":
+            print("Oynadığınız için teşekkürler, görüşmek üzere!")
+            break
+
+
+# Programı çalıştır
+oyunu_baslat()
